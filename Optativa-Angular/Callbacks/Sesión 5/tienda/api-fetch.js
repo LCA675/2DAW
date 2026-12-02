@@ -19,12 +19,32 @@
 // PARTE B: abre api-axios.js y haz lo mismo con axios. Luego, en
 // index.html, cambia api-fetch.js por api-axios.js. La tienda debe
 // funcionar igual sin tocar tienda.js. ¿Por qué?
-//
+// porque tienda.js solo llama a obtenerProductos y obtenerStock(id) y espera una promesa con los datos
 // Prueba los errores:
 //   1. Renombra data/stock/3.json a 3.json.bak y recarga.
 //      ¿Qué mensaje sale? Vuelve a dejarlo como estaba y pulsa Reintentar.
+//sale "Error: 404 Not Found (data/stock/3.json)"
 //   2. Para Live Server y pulsa Reintentar. ¿Qué mensaje sale ahora?
 //      ¿Es el mismo tipo de error que el 1?
+//sale "Error: Failed to fetch" y  no es el mismo tipo de error.
 // =====================================================
-
+//tiene la función auxiliar pedirJson(url), que comprueba respuesta.ok y, si falla, lanza un error con el código de estado. obtenerProductos() y obtenerStock(id) la usan
 // Tu código aquí:
+
+function pedirJson(url) {
+  return fetch(url)
+    .then(respuesta => {
+      if (!respuesta.ok) {
+        throw new Error(`${respuesta.status} ${respuesta.statusText} (${url})`);
+      }
+      return respuesta.json();
+    });
+}
+
+function obtenerProductos() {
+  return pedirJson('data/productos.json');
+}
+
+function obtenerStock(id) {
+  return pedirJson(`data/stock/${id}.json`);
+}

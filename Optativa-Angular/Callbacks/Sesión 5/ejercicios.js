@@ -98,7 +98,7 @@ function probarErrores() {
       if (err.response) {
         caja.textContent = `${err.message} · código ${err.response.status}`;
       } else {
-        caja.textContent = err.message; // error de red: no hay err.response
+        caja.textContent = err.message; 
       }
     });
 }

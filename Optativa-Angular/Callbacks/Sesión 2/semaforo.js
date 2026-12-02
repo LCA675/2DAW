@@ -15,5 +15,23 @@
 
 const semaforo = document.getElementById('semaforo');
 
-// Tu código aquí:
+
+function esperar(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+
+function color(c, ms) {
+  semaforo.style.background = c;
+  return esperar(ms);
+}
+
+function ciclo() {
+  color('green', 3000)                 
+    .then(() => color('orange', 1000)) 
+    .then(() => color('red', 3000))    
+    .then(ciclo);                  
+}
+
+ciclo();
 

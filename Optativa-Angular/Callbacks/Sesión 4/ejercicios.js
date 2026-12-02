@@ -126,7 +126,7 @@ function cargarHtml() {
   fetch('data/contenido.html')
     .then(respuesta => respuesta.text())
     .then(texto => {
-      caja.innerHTML = texto; // HTML de nuestro propio servidor
+      caja.innerHTML = texto; 
     })
     .catch(err => {
       caja.textContent = err.message;

@@ -10,8 +10,21 @@
 //   a) Crea una instancia con axios.create({ baseURL: 'data', timeout: 2000 })
 //      y úsala en las dos funciones: las rutas quedan '/productos.json'
 //      y `/stock/${id}.json`.
+//sale "Error: Request failed with status code 404". Axios manda el 404 al catch solo
 //   b) Pon timeout: 1 y recarga. ¿Qué error muestra la tienda?
 //      (Es lo que hacía conTimeout en el 3.4, pero ya viene hecho.)
+// muestra "Error: timeout of 1ms exceeded": axios cancela la peticion porque no llega en 1 ms y va al catch
 // =====================================================
-
 // Tu código aquí:
+
+const api = axios.create({ baseURL: 'data', timeout: 2000 });
+
+function obtenerProductos() {
+  return api.get('/productos.json')
+    .then(respuesta => respuesta.data);
+}
+
+function obtenerStock(id) {
+  return api.get(`/stock/${id}.json`)
+    .then(respuesta => respuesta.data);
+}
