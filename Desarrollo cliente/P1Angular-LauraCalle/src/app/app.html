@@ -1,11 +1,26 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P1Angular Laura Calle Anguita 2ºDAW</title>
-</head>
-<body>
+ <h1>🤖 Robots ⚔️ Dragones 🐉</h1>
 
-</body>
-</html>
+  <div class="marcador">
+    <h3>Marcador </h3>
+    @if (puntosRobots()==puntosDragones()) {
+      <p class="puntos">{{puntosDragones()}}  -  {{puntosRobots()}}</p>
+      <p>¡Empate!</p>
+    } @else if (puntosDragones()>puntosRobots()){
+      <p class="puntos">{{puntosDragones()}}  -  {{puntosRobots()}}</p>
+      <p>¡Va ganando los dragones 🏆!</p>
+    } @else if (puntosDragones()<puntosRobots()){
+      <p class="puntos">{{puntosDragones()}}  -  {{puntosRobots()}}</p>
+      <p>¡Va ganando los robots 🏆!</p>
+    } @else {
+      <p class="puntos">{{puntosDragones()}}  -  {{puntosRobots()}}</p>
+    }
+  </div>
+  <div class="botones">
+    <button class="dragones" (click)="sumaPuntosDragones()">+1 Para los Dragones ✨</button>
+
+    <button class="robots" (click)="sumaPuntosRobots()">+1 Para los Robots ✨</button>
+
+    <button class="reinicio" (click)="reiniciarPartida()">Reiniciar el marcador a 0 🔄</button>
+  </div>
+
+
