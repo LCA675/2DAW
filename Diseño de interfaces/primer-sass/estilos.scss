@@ -1,0 +1,36 @@
+$color-principal: #db3434;
+$color-texto: #333;
+$espaciado: 40px;
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f0f0;
+    padding: $espaciado;
+}
+
+.tarjeta {
+    background-color: white;
+    padding: $espaciado;
+    border-radius: 10px;
+    max-width: 400px;
+
+    h1 {
+        color: $color-principal;
+    }
+
+    p {
+        color: $color-texto;
+    }
+
+    button {
+        background-color: $color-principal;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+
+        &:hover {
+            background-color: #5e0808;
+        }
+    }
+}

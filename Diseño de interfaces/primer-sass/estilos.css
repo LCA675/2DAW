@@ -1,0 +1,28 @@
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f0f0f0;
+  padding: 40px;
+}
+
+.tarjeta {
+  background-color: white;
+  padding: 40px;
+  border-radius: 10px;
+  max-width: 400px;
+}
+.tarjeta h1 {
+  color: #db3434;
+}
+.tarjeta p {
+  color: #333;
+}
+.tarjeta button {
+  background-color: #db3434;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+}
+.tarjeta button:hover {
+  background-color: #5e0808;
+}/*# sourceMappingURL=estilos.css.map */

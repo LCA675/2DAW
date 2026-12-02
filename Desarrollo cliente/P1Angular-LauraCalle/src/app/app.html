@@ -1,26 +1,29 @@
- <h1>🤖 Robots ⚔️ Dragones 🐉</h1>
+<h1>🤖 Robots ⚔️ Dragones 🐉</h1>
 
-  <div class="marcador">
-    <h3>Marcador </h3>
-    @if (puntosRobots()==puntosDragones()) {
-      <p class="puntos">{{puntosDragones()}}  -  {{puntosRobots()}}</p>
-      <p>¡Empate!</p>
-    } @else if (puntosDragones()>puntosRobots()){
-      <p class="puntos">{{puntosDragones()}}  -  {{puntosRobots()}}</p>
-      <p>¡Va ganando los dragones 🏆!</p>
-    } @else if (puntosDragones()<puntosRobots()){
-      <p class="puntos">{{puntosDragones()}}  -  {{puntosRobots()}}</p>
-      <p>¡Va ganando los robots 🏆!</p>
-    } @else {
-      <p class="puntos">{{puntosDragones()}}  -  {{puntosRobots()}}</p>
-    }
-  </div>
-  <div class="botones">
-    <button class="dragones" (click)="sumaPuntosDragones()">+1 Para los Dragones ✨</button>
+<div class="marcador">
+  <h3>Marcador </h3>
+  <!--    Hacemos un if para ver si son iguales para mostrar un mensaje de Empate-->
+  @if (puntosRobots() == puntosDragones()) {
+    <p class="puntos">{{ puntosDragones() }}  -  {{ puntosRobots() }}</p>
+    <p>¡Empate!</p>
+    <!--    Hacemos un else if para ver si esta ganando los dragones para mostrar Va ganando los dragones-->
+  } @else if (puntosDragones() > puntosRobots()) {
+    <p class="puntos">{{ puntosDragones() }}  -  {{ puntosRobots() }}</p>
+    <p>¡Va ganando los dragones 🏆!</p>
+    <!--    Hacemos un else if para ver si esta ganando los dragones para mostrar Va ganando los dragones-->
+  } @else if (puntosDragones() < puntosRobots()) {
+    <p class="puntos">{{ puntosDragones() }}  -  {{ puntosRobots() }}</p>
+    <p>¡Va ganando los robots 🏆!</p>
+  } @else {
+    <p class="puntos">{{ puntosDragones() }}  -  {{ puntosRobots() }}</p>
+  }
+</div>
+<div class="botones">
+  <button class="dragones" (click)="sumaPuntosDragones()">+1 Para los Dragones ✨</button>
 
-    <button class="robots" (click)="sumaPuntosRobots()">+1 Para los Robots ✨</button>
+  <button class="robots" (click)="sumaPuntosRobots()">+1 Para los Robots ✨</button>
 
-    <button class="reinicio" (click)="reiniciarPartida()">Reiniciar el marcador a 0 🔄</button>
-  </div>
+  <button class="reinicio" (click)="reiniciarPartida()">Reiniciar el marcador a 0 🔄</button>
+</div>
 
 
