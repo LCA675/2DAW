@@ -13,18 +13,17 @@ export class App {
   //Utilizo signal para las variables para que angular pueda saber cuando cambian estos datos ya que son importantes
   puntosDragones = signal(0);
   puntosRobots = signal(0);
-
+  //Funcion para sumar 1 punto a los dragones
   sumaPuntosDragones() {
     this.puntosDragones.update((puntosDragones) => puntosDragones + 1);
   }
-
+  //Funcion para sumar 1 punto a los robots
   sumaPuntosRobots() {
     this.puntosRobots.update((puntosRobots) => puntosRobots + 1);
   }
-
-  reiniciarPartida(){
+  //Funcion para reiniciar el marcador a 0 para ambos equipos
+  reiniciarPartida() {
     this.puntosRobots.set(0);
     this.puntosDragones.set(0);
   }
-
 }
