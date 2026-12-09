@@ -1,0 +1,28 @@
+# ===== Datos privados =====
+application-local.properties
+.env
+.env.*
+
+# ===== Back-end (Spring Boot / Maven) =====
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# ===== Front-end (Angular) =====
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+node_modules/
+
+# ===== Editores =====
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# ===== Sistema y logs =====
+*.log
+.DS_Store
+Thumbs.db

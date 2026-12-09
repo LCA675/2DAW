@@ -1,0 +1,46 @@
+/* Estilos globales de «Feria de Abril» — valores de la guía de estilos (Entrega 4) */
+
+/* Paleta de colores */
+$rojo-farolillo: #A8102A;
+$rojo-oscuro: #7D0B1F;
+$verde-caseta: #1F6B4A;
+$albero: #E2A73A;
+$crema: #FBF6EC;
+$blanco: #FFFFFF;
+$marron-texto: #2B1E16;
+$marron-suave: #6B5B4E;
+$borde: #D9CCB8;
+$error: #C2410C;
+
+/* Fondos claros de apoyo */
+$albero-claro: #FBEBC8;
+$rojo-claro: #F8E1E5;
+$verde-claro: #E3F1E9;
+$error-claro: #FDEDE4;
+
+/* Tipografía */
+$fuente-titulos: 'Bitter', Georgia, serif;
+$fuente-texto: 'DM Sans', Arial, sans-serif;
+
+/* Espaciado (múltiplos de 8 px) y esquinas */
+$espacio-1: 8px;
+$espacio-2: 16px;
+$espacio-3: 24px;
+$espacio-4: 32px;
+$espacio-6: 48px;
+$radio-boton: 8px;
+$radio-tarjeta: 12px;
+
+body {
+  margin: 0;
+  font-family: $fuente-texto;
+  font-size: 16px;
+  line-height: 1.5;
+  color: $marron-texto;
+  background-color: $albero-claro;
+}
+
+h1,
+h2 {
+  font-family: $fuente-titulos;
+}

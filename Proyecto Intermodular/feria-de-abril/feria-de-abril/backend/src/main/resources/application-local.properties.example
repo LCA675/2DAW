@@ -1,0 +1,7 @@
+# Plantilla de credenciales de la base de datos.
+# Copia este archivo como application-local.properties (en esta misma carpeta)
+# y escribe tu usuario y tu contraseña de MariaDB.
+# application-local.properties está en el .gitignore y no se sube a GitHub.
+
+spring.datasource.username=tu_usuario
+spring.datasource.password=tu_contraseña
