@@ -13,78 +13,61 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+//servicio de las casetas
 @Service
-@Transactional(readOnly = true) // por defecto, todos los métodos solo leen
+@Transactional(readOnly = true)
 public class CasetaService {
 
     private final CasetaRepositorio casetaRepositorio;
     private final DireccionRepositorio direccionRepositorio;
 
-    // Inyección de dependencias por constructor (sin @Autowired y sin new)
-    public CasetaService(CasetaRepositorio casetaRepositorio,
-                         DireccionRepositorio direccionRepositorio) {
+    //inyeccion por el constructor
+    public CasetaService(CasetaRepositorio casetaRepositorio, DireccionRepositorio direccionRepositorio) {
         this.casetaRepositorio = casetaRepositorio;
         this.direccionRepositorio = direccionRepositorio;
     }
 
-    // Listado para la vista de gestión de casetas: una fila por caseta,
-    // ordenada por dirección y con el número de reseñas (una sola SELECT).
+    //listamos ordenados por la direccion
     public List<CasetaResumenDto> listarResumen() {
         return casetaRepositorio.listarResumenOrdenadoPorDireccion();
     }
 
-    // Opciones del <select> de casetas (formulario de reseña y filtro del listado)
+    //listamos por el nombre
     public List<Caseta> listarParaSelector() {
         return casetaRepositorio.findAllByOrderByNombreAsc();
     }
 
-    // Carga individual por id: si no existe, lanza la excepción que acaba en 404
-    public Caseta buscarPorId(Long id) {
-        return casetaRepositorio.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "No existe ninguna caseta con id " + id + "."));
-    }
 
-    // Alta de una caseta nueva con su dirección inicial.
-    // Si se guarda bien, el controlador hace POST/Redirect/GET.
+    //operacion de transaccion para poder registrar una caseta nueva
     @Transactional
-    public Caseta registrar(NuevaCasetaFormulario formulario) {
-        String calle = formulario.getCalle();
-        Integer numero = formulario.getNumeroCalle();
-
-        // Regla de negocio: no puede haber dos casetas en la misma calle y número
-        if (direccionRepositorio.existsByCalleAndNumero(calle, numero)) {
-            throw new CasetaDuplicadaException(
-                    "Ya existe una caseta en " + calle + ", número " + numero + ".");
+    public void registrar(NuevaCasetaFormulario f) {
+        //excepcion controlada para que no se pueda escribir una caseta nueva con una direccion ya existente
+        if (direccionRepositorio.existsByCalleAndNumero(f.getCalle(), f.getNumeroCalle())) {
+            throw new CasetaDuplicadaException("Ya existe una caseta en " + f.getCalle() + ", " + f.getNumeroCalle() + ".");
         }
+        Caseta c = new Caseta();
+        c.setNombre(f.getNombre().trim());
+        c.setDescripcion(f.getDescripcion());
+        c.setFoto(f.getFoto());
+        c.setNumSocios(f.getNumSocios().intValue());
+        c.setMetrosCuadrados(f.getMetrosCuadrados());
+        c.setFechaAlta(f.getFechaAlta());
+        c.setPublica(f.isPublica());
 
-        Caseta caseta = new Caseta();
-        caseta.setNombre(formulario.getNombre().trim());
-        caseta.setDescripcion(vacioANull(formulario.getDescripcion()));
-        caseta.setFoto(vacioANull(formulario.getFoto()));
-        caseta.setNumSocios(formulario.getNumSocios().intValue()); // en la entidad es int
-        caseta.setMetrosCuadrados(formulario.getMetrosCuadrados());
-        caseta.setFechaAlta(formulario.getFechaAlta());
-        caseta.setPublica(formulario.isPublica());
+        Direccion d = new Direccion();
+        d.setCalle(f.getCalle());
+        d.setNumero(f.getNumeroCalle());
+        c.anadirDireccion(d);
 
-        Direccion direccion = new Direccion();
-        direccion.setCalle(calle);
-        direccion.setNumero(numero);
-        // anadirDireccion enlaza los dos lados de la relación (caseta <-> direccion)
-        caseta.anadirDireccion(direccion);
-
-        // Con CascadeType.ALL en direcciones, al guardar la caseta también se inserta su dirección
-        return casetaRepositorio.save(caseta);
+        casetaRepositorio.save(c);
     }
 
+    //operacion de transaccion para poder eliminar las casetas
+    //en caso de que no exista la caseta que se quiere borrar salta la excepcion 404
     @Transactional
     public void borrar(Long id) {
-        Caseta caseta = buscarPorId(id); // 404 si no existe
-        casetaRepositorio.delete(caseta);
-        casetaRepositorio.flush();
-    }
-
-    private String vacioANull(String texto) {
-        return (texto == null || texto.isBlank()) ? null : texto.trim();
+        casetaRepositorio.delete(casetaRepositorio.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la caseta " + id + ".")));
+        casetaRepositorio.flush(); //fuerza el DELETE aqui para que el error salte dentro del metodo
     }
 }

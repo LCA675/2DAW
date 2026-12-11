@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Conflicto')}"></head>
+<body>
+<div class="site-shell">
+    <header th:replace="~{fragmentos :: cabecera}"></header>
+    <main>
+        <!-- vista que devuelve el @ControllerAdvice con HTTP 409 cuando la bbdd
+             rechaza la operacion por integridad referencial o por un unique -->
+        <section class="error-page">
+            <p class="error-code">409</p>
+            <h1>No se ha podido completar la operación</h1>
+            <p th:text="${mensaje} ?: 'La operación entra en conflicto con los datos guardados.'">Conflicto.</p>
+            <a class="submit-button" th:href="@{/} + '#casetas'">Volver a las casetas</a>
+        </section>
+    </main>
+    <footer th:replace="~{fragmentos :: pie}"></footer>
+</div>
+</body>
+</html>

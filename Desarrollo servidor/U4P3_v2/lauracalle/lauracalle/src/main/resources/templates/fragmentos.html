@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- fragmentos comunes que reutilizo con th:replace en la pagina principal y en las vistas de error:
+     cabecera del <head>, barra de arriba con la navegacion, mensaje de exito y pie -->
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#b3122e">
+    <title th:text="${titulo + ' · Recinto Real'}">Recinto Real · Feria de Sevilla</title>
+    <link rel="stylesheet" th:href="@{/css/recinto.css}">
+</head>
+
+<body>
+
+<header class="topbar" th:fragment="cabecera">
+    <a class="brand" th:href="@{/}" aria-label="Recinto Real, inicio">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>RECINTO REAL<span class="brand-sub">FERIA DE SEVILLA</span></span>
+    </a>
+    <nav class="nav" aria-label="Navegación principal">
+        <a th:href="@{/} + '#casetas'">Casetas</a>
+        <a th:href="@{/} + '#resenas'">Reseñas</a>
+        <a class="jump-link" th:href="@{/} + '#escribir'">+ Escribir reseña</a>
+    </nav>
+</header>
+
+<!-- mensaje que llega como flash attribute despues de un POST/Redirect/GET -->
+<div th:fragment="mensaje" class="notice success" role="status"
+     th:if="${mensajeExito}" th:text="${mensajeExito}">Guardado.</div>
+
+<footer class="footer" th:fragment="pie">
+    <span>RECINTO REAL · FERIA DE SEVILLA</span>
+    <span>Laura Calle Anguita · 2º DAW</span>
+</footer>
+
+</body>
+</html>

@@ -52,7 +52,7 @@ public class Caseta {
         direccion.setCaseta(this);
     }
 
-    //no utlizo el borrado en cascada ya que una reseña solo esta relacionada con las casetas pero al borrar la reseña no influye en nada en los datos de la caseta excepto que tendra una reseña menos
+    //no utilizo el borrado en cascada ya que una reseña solo esta relacionada con las casetas pero al borrar la reseña no influye en nada en los datos de la caseta excepto que tendra una reseña menos
     @OneToMany(mappedBy = "caseta")
     private Set<Resena> resenas = new HashSet<>();
 

@@ -1,104 +1,64 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#b3122e">
-    <title>Recinto Real · Feria de Sevilla</title>
-    <link rel="stylesheet" th:href="@{/css/recinto.css}">
-</head>
+<head th:replace="~{fragmentos :: head('Casetas y reseñas')}"></head>
 <body>
 <div class="site-shell">
 
-    <header class="topbar">
-        <a class="brand" th:href="@{/}" aria-label="Recinto Real, inicio">
-            <span class="brand-mark" aria-hidden="true">F</span>
-            <span>RECINTO REAL<span class="brand-sub">FERIA DE SEVILLA</span></span>
-        </a>
-        <a class="jump-link" href="#nueva-caseta">+ Añadir caseta</a>
-    </header>
+    <!-- cabecera y navegacion comunes (fragmento que se reutiliza) -->
+    <header th:replace="~{fragmentos :: cabecera}"></header>
 
     <main>
-        <section class="intro">
+        <section class="intro intro-corta">
             <p class="kicker">ALBERO · FAROLILLOS · SEVILLANAS</p>
             <h1>Las casetas<br><em>del Real.</em></h1>
-            <p class="intro-text">
-                Consulta las casetas registradas en el recinto ferial y da de alta las nuevas.
-            </p>
+            <p class="intro-text">Consulta las casetas del recinto, lee lo que opina la gente y escribe tu reseña.</p>
         </section>
 
-        <!-- listado con todas las casetas registradas-->
-        <section class="listado" aria-labelledby="titulo-listado">
-            <div class="section-heading">
-                <h2 id="titulo-listado">
-                    Casetas registradas
-                    <span class="contador" th:text="${#lists.size(casetas)}">0</span>
-                </h2>
-            </div>
+        <!-- mensaje de exito despues de un redirect (flash attribute) -->
+        <div th:replace="~{fragmentos :: mensaje}"></div>
 
-            <div class="notice success" role="status" th:if="${mensajeExito}" th:text="${mensajeExito}">
-                Caseta añadida al recinto.
+        <!-- ======= 1. casetas (entidad padre con su numero de reseñas) ======= -->
+        <section class="listado" id="casetas">
+            <div class="section-heading">
+                <h2>Casetas <span class="contador" th:text="${#lists.size(casetas)}">0</span></h2>
             </div>
 
             <div class="empty-state" th:if="${#lists.isEmpty(casetas)}">
                 <h3>El albero está esperando.</h3>
-                <p>Todavía no hay casetas registradas. Añade la primera desde el formulario de abajo.</p>
+                <p>Todavía no hay casetas registradas.</p>
             </div>
 
             <div class="caseta-grid" th:unless="${#lists.isEmpty(casetas)}">
-                <!-- una tarjeta por caseta  -->
-                <article class="caseta-card" th:each="caseta : ${casetas}">
-
+                <!-- una tarjeta por cada caseta, "casetas" es una lista de CasetaResumenDto -->
+                <article class="caseta-card" th:each="caseta : ${casetas}"
+                         th:classappend="${caseta.id == idCaseta} ? ' seleccionada'">
                     <div class="caseta-toldo">
                         <span class="caseta-direccion"
-                              th:text="${caseta.calle + ', ' + caseta.numeroCalle}">Calle, 1</span>
-                        <span class="caseta-tipo"
-                              th:classappend="${caseta.publica} ? ' publica' : ' privada'"
-                              th:text="${caseta.publica} ? 'PÚBLICA' : 'PRIVADA'">PRIVADA</span>
+                              th:text="${caseta.calle != null} ? ${caseta.calle + ', ' + caseta.numero} : 'Sin dirección'">Calle, 1</span>
                     </div>
-
                     <div class="caseta-info">
                         <h3 th:text="${caseta.nombre}">Nombre de la caseta</h3>
-
-                        <!-- la foto y la descripcion solo apareceran si existen ya que son opcionales -->
-                        <img class="caseta-foto"
-                             th:if="${!#strings.isEmpty(caseta.foto)}"
-                             th:src="${caseta.foto}"
-                             th:alt="${'Foto de la caseta ' + caseta.nombre}">
-
-                        <p class="caseta-descripcion"
-                           th:if="${!#strings.isEmpty(caseta.descripcion)}"
-                           th:text="${caseta.descripcion}">Descripción</p>
-
-                        <dl class="caseta-datos">
-                            <div>
-                                <dt>Socios</dt>
-                                <dd th:text="${caseta.numSocios}">0</dd>
-                            </div>
-                            <div>
-                                <dt>Superficie</dt>
-                                <dd th:text="${#numbers.formatDecimal(caseta.metrosCuadrados, 1, 'POINT', 2, 'COMMA')} + ' m²'">
-                                    0,00 m²
-                                </dd>
-                            </div>
-                            <div>
-                                <dt>Alta</dt>
-                                <dd th:text="${#temporals.format(caseta.fechaAlta, 'dd/MM/yyyy')}">01/01/2026</dd>
-                            </div>
-                        </dl>
+                        <p class="caseta-resenas">
+                            <strong th:text="${caseta.numResenas}">0</strong>
+                            <span th:text="${caseta.numResenas == 1} ? 'reseña' : 'reseñas'">reseñas</span>
+                        </p>
+                        <div class="card-acciones">
+                            <!-- filtra la tabla de reseñas por esta caseta -->
+                            <a class="boton boton-secundario"
+                               th:href="@{/(idCaseta=${caseta.id})} + '#resenas'">Ver reseñas</a>
+                            <!-- borrado seguro por POST, si tiene reseñas la bbdd no deja y sale la vista 409 -->
+                            <form th:action="@{/casetas/{id}/borrar(id=${caseta.id})}" method="post">
+                                <button class="boton boton-peligro" type="submit">Borrar</button>
+                            </form>
+                        </div>
                     </div>
                 </article>
             </div>
-        </section>
 
-        <!--        formulario para añadir una caseta nueva-->
-        <section class="form-section" id="nueva-caseta" aria-labelledby="titulo-form">
-            <div class="form-panel">
-                <p class="kicker">NUEVA CASETA</p>
-                <h2 id="titulo-form">Dar de alta una caseta</h2>
+            <details class="form-panel plegable" th:object="${nuevaCaseta}" th:open="${#fields.hasErrors('*')}">
+                <summary>+ Dar de alta una caseta</summary>
 
-                <!-- th:object enlaza el formulario con el dto del controlador.
-                     novalidate la uso para que la validacion la haga el servidor y no el html -->
+
                 <form th:action="@{/casetas}" th:object="${nuevaCaseta}" method="post" novalidate>
 
                     <div class="notice error-summary" role="alert" th:if="${#fields.hasErrors('*')}">
@@ -108,80 +68,280 @@
                         </ul>
                     </div>
 
-                    <div class="form-grid">
+                        <div class="form-grid">
 
-                        <div class="field">
-                            <label for="calle">Calle <span>*</span></label>
-                            <select id="calle" th:field="*{calle}" th:errorclass="invalid">
-                                <option value="">Elige una calle</option>
-                                <option th:each="opcion : ${calles}" th:value="${opcion}" th:text="${opcion}">Calle</option>
-                            </select>
-                            <p class="field-error" th:errors="*{calle}"></p>
-                        </div>
-
-                        <div class="field">
-                            <label for="numeroCalle">Número <span>*</span></label>
-                            <input id="numeroCalle" type="number" th:field="*{numeroCalle}" placeholder="125" th:errorclass="invalid">
-                            <p class="field-error" th:errors="*{numeroCalle}"></p>
-                        </div>
-
-                        <div class="field field-wide">
-                            <label for="nombre">Nombre de la caseta <span>*</span></label>
-                            <input id="nombre" type="text" th:field="*{nombre}" placeholder="Los del Albero" th:errorclass="invalid">
-                            <p class="field-error" th:errors="*{nombre}"></p>
-                        </div>
-
-                        <div class="field">
-                            <label for="numSocios">Número de socios <span>*</span></label>
-                            <input id="numSocios" type="number" th:field="*{numSocios}" placeholder="40" th:errorclass="invalid">
-                            <p class="field-error" th:errors="*{numSocios}"></p>
-                        </div>
-
-                        <div class="field">
-                            <label for="metrosCuadrados">Metros cuadrados <span>*</span></label>
-                            <div class="input-with-suffix">
-                                <input id="metrosCuadrados" type="number" th:field="*{metrosCuadrados}" placeholder="48.50" th:errorclass="invalid">
-                                <span>m²</span>
+                            <div class="field">
+                                <label for="calle">Calle <span>*</span></label>
+                                <select id="calle" th:field="*{calle}" th:errorclass="invalid">
+                                    <option value="">Elige una calle</option>
+                                    <option th:each="opcion : ${calles}" th:value="${opcion}" th:text="${opcion}">Calle</option>
+                                </select>
+                                <p class="field-error" th:errors="*{calle}"></p>
                             </div>
-                            <p class="field-error" th:errors="*{metrosCuadrados}"></p>
+
+                            <div class="field">
+                                <label for="numeroCalle">Número <span>*</span></label>
+                                <input id="numeroCalle" type="number" th:field="*{numeroCalle}" placeholder="125" th:errorclass="invalid">
+                                <p class="field-error" th:errors="*{numeroCalle}"></p>
+                            </div>
+
+                            <div class="field field-wide">
+                                <label for="nombre">Nombre de la caseta <span>*</span></label>
+                                <input id="nombre" type="text" th:field="*{nombre}" placeholder="Los del Albero" th:errorclass="invalid">
+                                <p class="field-error" th:errors="*{nombre}"></p>
+                            </div>
+
+                            <div class="field">
+                                <label for="numSocios">Número de socios <span>*</span></label>
+                                <input id="numSocios" type="number" th:field="*{numSocios}" placeholder="40" th:errorclass="invalid">
+                                <p class="field-error" th:errors="*{numSocios}"></p>
+                            </div>
+
+                            <div class="field">
+                                <label for="metrosCuadrados">Metros cuadrados <span>*</span></label>
+                                <div class="input-with-suffix">
+                                    <input id="metrosCuadrados" type="number" th:field="*{metrosCuadrados}" placeholder="48.50" th:errorclass="invalid">
+                                    <span>m²</span>
+                                </div>
+                                <p class="field-error" th:errors="*{metrosCuadrados}"></p>
+                            </div>
+
+                            <div class="field">
+                                <label for="fechaAlta">Fecha de alta <span>*</span></label>
+                                <input id="fechaAlta" type="date" th:field="*{fechaAlta}" th:errorclass="invalid">
+                                <p class="field-error" th:errors="*{fechaAlta}"></p>
+                            </div>
+
+                            <div class="field field-check">
+                                <input id="publica" type="checkbox" th:field="*{publica}">
+                                <label for="publica">Caseta pública</label>
+                            </div>
+
+                            <div class="field field-wide">
+                                <label for="foto">URL de la foto</label>
+                                <input id="foto" type="text" th:field="*{foto}" placeholder="https://..." th:errorclass="invalid">
+                                <p class="field-error" th:errors="*{foto}"></p>
+                            </div>
+
+                            <div class="field field-wide">
+                                <label for="descripcion">Descripción</label>
+                                <textarea id="descripcion" th:field="*{descripcion}" rows="4" placeholder="La caseta fue fundada por..." th:errorclass="invalid"></textarea>
+                                <p class="field-error" th:errors="*{descripcion}"></p>
+                            </div>
+                        </div>
+
+                    <div class="form-footer">
+                        <button class="submit-button" type="submit">Guardar caseta</button>
+                    </div>
+                </form>
+            </details>
+        </section>
+
+        <section class="listado" id="resenas">
+            <div class="section-heading">
+                <h2>Reseñas <span class="contador" th:text="${pagina.totalElements}">0</span></h2>
+            </div>
+
+            <!-- formulario GET de busqueda, los filtros van en la URL (?texto=..&idCaseta=..&estado=..) -->
+            <form class="filtros" th:action="@{/} + '#resenas'" method="get">
+                <div class="field">
+                    <label for="texto">Buscar en el mensaje</label>
+                    <input id="texto" type="search" name="texto" th:value="${texto}" placeholder="rebujito, sevillanas...">
+                </div>
+                <div class="field">
+                    <label for="filtroCaseta">Caseta</label>
+                    <select id="filtroCaseta" name="idCaseta">
+                        <option value="">Todas</option>
+                        <option th:each="c : ${casetasSelector}" th:value="${c.id}" th:text="${c.nombre}"
+                                th:selected="${c.id == idCaseta}">Caseta</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="filtroEstado">Estado</label>
+                    <select id="filtroEstado" name="estado">
+                        <option value="">Todos</option>
+                        <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"
+                                th:selected="${e == estado}">ESTADO</option>
+                    </select>
+                </div>
+                <input type="hidden" name="size" th:value="${pagina.size}">
+                <input type="hidden" name="sort" th:value="${campoOrden + ',' + dirOrden}">
+                <div class="filtros-botones">
+                    <button class="submit-button" type="submit">Buscar</button>
+                    <a class="boton boton-secundario" th:href="@{/} + '#resenas'">Limpiar</a>
+                </div>
+            </form>
+
+            <div class="empty-state" th:if="${pagina.empty}">
+                <h3>No hay reseñas con esos filtros.</h3>
+                <p>Prueba con otra búsqueda o escribe la primera.</p>
+            </div>
+
+
+            <div class="tabla-contenedor" th:unless="${pagina.empty}">
+                <table class="tabla">
+                    <thead>
+                    <tr>
+                        <th th:with="dir=${campoOrden == 'fechaPublicacion' and dirOrden == 'asc'} ? 'desc' : 'asc'">
+                            <a th:href="@{/(page=0, size=${pagina.size}, sort=${'fechaPublicacion,' + dir}, texto=${texto}, idCaseta=${idCaseta}, estado=${estado})} + '#resenas'">
+                                Fecha <span th:if="${campoOrden == 'fechaPublicacion'}" th:text="${dirOrden == 'asc'} ? '▲' : '▼'"></span></a>
+                        </th>
+                        <th th:with="dir=${campoOrden == 'caseta.nombre' and dirOrden == 'asc'} ? 'desc' : 'asc'">
+                            <a th:href="@{/(page=0, size=${pagina.size}, sort=${'caseta.nombre,' + dir}, texto=${texto}, idCaseta=${idCaseta}, estado=${estado})} + '#resenas'">
+                                Caseta <span th:if="${campoOrden == 'caseta.nombre'}" th:text="${dirOrden == 'asc'} ? '▲' : '▼'"></span></a>
+                        </th>
+                        <th>Usuario</th>
+                        <th>Mensaje</th>
+                        <th th:with="dir=${campoOrden == 'estrellas' and dirOrden == 'asc'} ? 'desc' : 'asc'">
+                            <a th:href="@{/(page=0, size=${pagina.size}, sort=${'estrellas,' + dir}, texto=${texto}, idCaseta=${idCaseta}, estado=${estado})} + '#resenas'">
+                                Estrellas <span th:if="${campoOrden == 'estrellas'}" th:text="${dirOrden == 'asc'} ? '▲' : '▼'"></span></a>
+                        </th>
+                        <th th:with="dir=${campoOrden == 'estado' and dirOrden == 'asc'} ? 'desc' : 'asc'">
+                            <a th:href="@{/(page=0, size=${pagina.size}, sort=${'estado,' + dir}, texto=${texto}, idCaseta=${idCaseta}, estado=${estado})} + '#resenas'">
+                                Estado <span th:if="${campoOrden == 'estado'}" th:text="${dirOrden == 'asc'} ? '▲' : '▼'"></span></a>
+                        </th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${pagina.content}">
+                        <td th:text="${#temporals.format(r.fechaPublicacion, 'dd/MM/yyyy')}">19/04/2026</td>
+                        <td th:text="${r.nombreCaseta}">Caseta</td>
+                        <td th:text="${r.nombreUsuario}">usuario</td>
+                        <td class="celda-mensaje" th:text="${r.mensaje}">Mensaje</td>
+                        <td class="estrellas" th:text="${#strings.repeat('★', r.estrellas)}"
+                            th:title="${r.estrellas + ' de 5'}">★★★</td>
+                        <!-- etiqueta de estado con un color para cada valor del enum -->
+                        <td><span class="estado" th:classappend="${'estado-' + #strings.toLowerCase(r.estado)}"
+                                  th:text="${r.estado}">PENDIENTE</span></td>
+                        <td class="acciones">
+                            <a class="boton boton-secundario"
+                               th:href="@{/resenas/{id}/editar(id=${r.id})} + '#escribir'">Editar</a>
+
+
+                            <form th:unless="${r.estado.name() == 'PUBLICADA'}" method="post"
+                                  th:action="@{/resenas/{id}/estado(id=${r.id})}">
+                                <input type="hidden" name="nuevoEstado" value="PUBLICADA">
+                                <th:block th:replace="~{:: filtrosOcultos}"></th:block>
+                                <button class="boton boton-exito" type="submit">Publicar</button>
+                            </form>
+                            <form th:unless="${r.estado.name() == 'OCULTA'}" method="post"
+                                  th:action="@{/resenas/{id}/estado(id=${r.id})}">
+                                <input type="hidden" name="nuevoEstado" value="OCULTA">
+                                <th:block th:replace="~{:: filtrosOcultos}"></th:block>
+                                <button class="boton boton-aviso" type="submit">Ocultar</button>
+                            </form>
+
+
+                            <form method="post" th:action="@{/resenas/{id}/borrar(id=${r.id})}">
+                                <th:block th:replace="~{:: filtrosOcultos}"></th:block>
+                                <button class="boton boton-peligro" type="submit">Borrar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav class="paginacion" aria-label="Paginación" th:if="${pagina.totalPages > 1}">
+                <a th:if="${pagina.hasPrevious()}"
+                   th:href="@{/(page=${pagina.number - 1}, size=${pagina.size}, sort=${campoOrden + ',' + dirOrden}, texto=${texto}, idCaseta=${idCaseta}, estado=${estado})} + '#resenas'">« Anterior</a>
+                <a th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+                   th:href="@{/(page=${i}, size=${pagina.size}, sort=${campoOrden + ',' + dirOrden}, texto=${texto}, idCaseta=${idCaseta}, estado=${estado})} + '#resenas'"
+                   th:text="${i + 1}" th:classappend="${i == pagina.number} ? ' actual'">1</a>
+                <a th:if="${pagina.hasNext()}"
+                   th:href="@{/(page=${pagina.number + 1}, size=${pagina.size}, sort=${campoOrden + ',' + dirOrden}, texto=${texto}, idCaseta=${idCaseta}, estado=${estado})} + '#resenas'">Siguiente »</a>
+            </nav>
+        </section>
+
+        <section class="form-section" id="escribir">
+            <div class="form-panel">
+                <!-- idEditando es null al escribir una reseña nueva y tiene el id al editar -->
+                <p class="kicker" th:text="${idEditando == null} ? 'NUEVA RESEÑA' : 'EDITAR RESEÑA'">NUEVA RESEÑA</p>
+                <h2 th:text="${idEditando == null} ? '¿Qué te ha parecido la caseta?' : 'Editar la reseña'">Reseña</h2>
+
+                <!-- th:object enlaza el formulario con el DTO ResenaFormulario (nunca con la entidad) -->
+                <form th:action="${idEditando == null} ? @{/resenas} : @{/resenas/{id}/editar(id=${idEditando})}"
+                      th:object="${resena}" method="post" novalidate>
+
+                    <div class="notice error-summary" role="alert" th:if="${#fields.hasErrors('*')}">
+                        <strong>Hay datos que revisar antes de guardar:</strong>
+                        <ul>
+                            <li th:each="error : ${#fields.errors('*')}" th:text="${error}">Error</li>
+                        </ul>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="idCaseta">Caseta <span>*</span></label>
+                            <select id="idCaseta" th:field="*{idCaseta}" th:errorclass="invalid">
+                                <option value="">Elige una caseta</option>
+                                <option th:each="c : ${casetasSelector}" th:value="${c.id}" th:text="${c.nombre}">Caseta</option>
+                            </select>
+                            <p class="field-error" th:errors="*{idCaseta}"></p>
                         </div>
 
                         <div class="field">
-                            <label for="fechaAlta">Fecha de alta <span>*</span></label>
-                            <input id="fechaAlta" type="date" th:field="*{fechaAlta}" th:errorclass="invalid">
-                            <p class="field-error" th:errors="*{fechaAlta}"></p>
+                            <label for="idUsuario">Usuario <span>*</span></label>
+                            <select id="idUsuario" th:field="*{idUsuario}" th:errorclass="invalid">
+                                <option value="">Elige un usuario</option>
+                                <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nombreUsuario}">usuario</option>
+                            </select>
+                            <p class="field-error" th:errors="*{idUsuario}"></p>
                         </div>
 
-                        <div class="field field-check">
-                            <input id="publica" type="checkbox" th:field="*{publica}">
-                            <label for="publica">Caseta pública</label>
+                        <div class="field">
+                            <label for="estrellas">Estrellas (1-5) <span>*</span></label>
+                            <input id="estrellas" type="number" min="1" max="5" th:field="*{estrellas}" th:errorclass="invalid">
+                            <p class="field-error" th:errors="*{estrellas}"></p>
+                        </div>
+
+                        <div class="field">
+                            <label for="fechaPublicacion">Fecha <span>*</span></label>
+                            <input id="fechaPublicacion" type="date" th:field="*{fechaPublicacion}" th:errorclass="invalid">
+                            <p class="field-error" th:errors="*{fechaPublicacion}"></p>
+                        </div>
+
+
+                        <div class="field">
+                            <label for="estadoResena">Estado <span>*</span></label>
+                            <select id="estadoResena" th:field="*{estado}" th:errorclass="invalid">
+                                <option th:each="e : ${estados}" th:value="${e}" th:text="${e}">ESTADO</option>
+                            </select>
+                            <p class="field-error" th:errors="*{estado}"></p>
                         </div>
 
                         <div class="field field-wide">
-                            <label for="foto">URL de la foto</label>
-                            <input id="foto" type="text" th:field="*{foto}" placeholder="https://..." th:errorclass="invalid">
-                            <p class="field-error" th:errors="*{foto}"></p>
-                        </div>
-
-                        <div class="field field-wide">
-                            <label for="descripcion">Descripción</label>
-                            <textarea id="descripcion" th:field="*{descripcion}" rows="4" placeholder="La caseta fue fundada por..." th:errorclass="invalid"></textarea>
-                            <p class="field-error" th:errors="*{descripcion}"></p>
+                            <label for="mensaje">Mensaje <span>*</span></label>
+                            <textarea id="mensaje" rows="4" th:field="*{mensaje}" th:errorclass="invalid"
+                                      placeholder="El rebujito, la música, el trato..."></textarea>
+                            <p class="field-error" th:errors="*{mensaje}"></p>
                         </div>
                     </div>
 
                     <div class="form-footer">
-                        <button class="submit-button" type="submit">Guardar caseta</button>
+                        <a class="boton boton-secundario" th:if="${idEditando != null}" th:href="@{/}">Cancelar</a>
+                        <button class="submit-button" type="submit"
+                                th:text="${idEditando == null} ? 'Publicar reseña' : 'Guardar cambios'">Publicar reseña</button>
                     </div>
                 </form>
             </div>
         </section>
     </main>
 
-    <footer class="footer">
-        <span>RECINTO REAL · FERIA DE SEVILLA</span>
-        <span>¡Olé!</span>
-    </footer>
+    <footer th:replace="~{fragmentos :: pie}"></footer>
 </div>
+
+
+<th:block th:remove="all">
+    <th:block th:fragment="filtrosOcultos">
+        <input type="hidden" name="page" th:value="${pagina.number}">
+        <input type="hidden" name="size" th:value="${pagina.size}">
+        <input type="hidden" name="sort" th:value="${campoOrden + ',' + dirOrden}">
+        <input type="hidden" name="texto" th:value="${texto}">
+        <input type="hidden" name="idCaseta" th:value="${idCaseta}">
+        <input type="hidden" name="estado" th:value="${estado}">
+    </th:block>
+</th:block>
 </body>
 </html>

@@ -21,9 +21,6 @@ public class Usuario {
     @Column(name = "nombreUsuario", nullable = false, unique = true, length = 20)
     private String nombreUsuario;
 
-//    @Column(name = "contrasena", nullable = false)
-//    private String contrasena;
-
     @Column(name = "nombre", nullable = false)
     private String nombre;
 

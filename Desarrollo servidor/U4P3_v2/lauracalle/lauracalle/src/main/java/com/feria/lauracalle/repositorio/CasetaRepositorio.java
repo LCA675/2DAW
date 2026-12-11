@@ -7,7 +7,9 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
+//repositorio de las casetas
 public interface CasetaRepositorio extends JpaRepository<Caseta, Long> {
+
     List<Caseta> findAllByOrderByNombreAsc();
 
     @Query("""

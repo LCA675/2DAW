@@ -10,7 +10,6 @@ public record ResenaListadoDto(
         Integer estrellas,
         LocalDate fechaPublicacion,
         EstadoResena estado,
-        Long idCaseta,
         String nombreCaseta,
         String nombreUsuario
 ) {

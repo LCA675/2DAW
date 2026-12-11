@@ -1,59 +1,54 @@
-# U4P3 — Casetas de la Feria de Sevilla
+# Casetas y reseñas de la Feria de Sevilla — Fase 2
 
 Laura Calle Anguita — 2º DAW
 
-Aplicación Spring Boot que muestra las casetas de la Feria guardadas en MariaDB y permite añadir nuevas con un formulario.
+Aplicación Spring Boot + MariaDB de una sola página para gestionar casetas y sus reseñas (alta, edición, filtros, paginación, publicar/ocultar y borrado).
 
-## Dominio y atributos
+## Modelo
 
-Cada caseta se identifica por su **calle + número** (clave compuesta con `@IdClass(ClaveCaseta.class)`), porque no puede haber dos casetas en el mismo sitio.
-
-| Atributo | Tipo | Obligatorio | Reglas |
-|---|---|---|---|
-| calle | Texto | Sí | Una de las calles del recinto |
-| numeroCalle | Entero | Sí | 1 – 600 |
-| nombre | Texto | Sí | Máx. 100 caracteres |
-| descripcion | Texto | No | Máx. 300 caracteres |
-| foto (URL) | Texto | No | Máx. 300 caracteres |
-| numSocios | Entero | Sí | 1 – 500 |
-| metrosCuadrados | Decimal | Sí | Mín. 20, 3 enteros y 2 decimales |
-| fechaAlta | Fecha | Sí | — |
-| publica | Verdadero/falso | Sí | Por defecto `false` (privada) |
-
-## Base de datos
-
-Base de datos local: **`Feria`**. Hay que crearla vacía antes de arrancar:
-
-```sql
-CREATE DATABASE Feria;
+```
+Usuario 1 ── N Resena N ── 1 Caseta 1 ── N Direccion
 ```
 
-Las credenciales se pasan con variables de entorno (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`). Si no se definen, se usa `localhost:3306/Feria` con el usuario `root`. Hibernate crea la tabla con `ddl-auto=update`, que no borra los datos al reiniciar.
+- `Resena`: mensaje, estrellas, fecha y estado (`PENDIENTE` / `PUBLICADA` / `OCULTA`).
+- `Direccion`: una caseta puede ocupar varios números. La combinación calle + número es única.
+- Caseta → Reseña no tiene borrado en cascada: si una caseta tiene reseñas, no se puede borrar y devuelve **409**.
 
-## Cómo arrancar
+## Arrancar
 
-```bash
-./mvnw spring-boot:run
-```
+1. Tener MariaDB arrancado. La base de datos `Feria` se crea sola (`createDatabaseIfNotExist`) y las tablas las crea Hibernate (`ddl-auto=update`).
+2. Poner la contraseña de root en la variable de entorno `DB_PASSWORD`. Si hace falta, se pueden cambiar también `DB_URL` y `DB_USERNAME`.
+3. `./mvnw spring-boot:run` y abrir http://localhost:8080/
 
-Abrir **http://localhost:8080/**
+Al arrancar con la BD vacía, `CargaDatosIniciales` mete 6 usuarios, 5 casetas y 24 reseñas. Una de las casetas, "La Recién Llegada", no tiene reseñas para poder probar el borrado.
+
+## Rutas
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/` | Página principal (filtros `texto`, `idCaseta`, `estado` y paginación) |
+| POST | `/resenas` | Nueva reseña |
+| GET/POST | `/resenas/{id}/editar` | Editar reseña (404 si no existe) |
+| POST | `/resenas/{id}/estado` | Publicar / ocultar |
+| POST | `/resenas/{id}/borrar` | Borrar reseña |
+| POST | `/casetas` | Nueva caseta |
+| POST | `/casetas/{id}/borrar` | Borrar caseta (409 si tiene reseñas) |
 
 ## Capas
 
-- **Entidad** (`Caseta`, `ClaveCaseta`): la tabla en la base de datos.
-- **Repositorio** (`CasetaRepositorio`): acceso a datos con Spring Data JPA.
-- **Servicio** (`CasetaService`): lógica de negocio. Lista las casetas y guarda las nuevas, comprobando que no estén duplicadas.
-- **DTO** (`NuevaCasetaFormulario`): datos del formulario y sus validaciones.
-- **Controlador** (`CasetaControlador`): recibe las peticiones y llama al servicio, nunca al repositorio.
-- **Vista** (`recintoFerial.html`): Thymeleaf genera en el servidor el listado y el formulario.
+`controlador` → `servicio` → `repositorio` → `modelo`, con `dto` para formularios y listados y `excepcion` (`@ControllerAdvice`) para las vistas 404 y 409.
 
-Separar presentación y lógica hace que cada parte tenga una sola tarea. Así se puede cambiar el diseño sin tocar las reglas, y al revés.
+Los listados usan `SELECT new ...Dto(...)` con `JOIN`. Así cada página sale en una sola consulta más su `COUNT`, sin N+1.
 
-## Tecnologías de acceso a datos
+## Casos comprobados
 
-MariaDB (base de datos) → driver JDBC de MariaDB (conexión) → JPA/Hibernate (convierte objetos en tablas y SQL) → Spring Data JPA (repositorio sin tener que implementarlo).
-
-## Patrón de diseño
-
-**Inyección de dependencias por constructor:** `CasetaControlador` recibe el servicio y `CasetaService` recibe el repositorio por constructor, sin usar `new`. Así las clases están menos acopladas.
-
+| Caso | Esperado | OK |
+|---|---|---|
+| Arrancar con BD vacía y reiniciar | Se crean tablas y datos, sin duplicar | [ ] |
+| Paginar y ordenar | Se mantienen los filtros | [ ] |
+| Reseña con errores | Mensajes y datos conservados | [ ] |
+| Editar / publicar / ocultar | Cambia en la BD | [ ] |
+| `GET /resenas/9999/editar` | 404 | [ ] |
+| Borrar caseta vacía / con reseñas | 302 / 409 | [ ] |
+| Consola SQL al listar | 1 SELECT + 1 COUNT | [ ] |
+| `<script>alert(1)</script>` en un mensaje | Se ve como texto | [ ] |

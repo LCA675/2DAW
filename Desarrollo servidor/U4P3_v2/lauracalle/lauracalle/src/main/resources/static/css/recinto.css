@@ -1,4 +1,4 @@
-/* Paleta inspirada en la Feria: albero, rojo farolillo, verde y blanco de lunares. */
+/* colores de la feria: albero, rojo farolillo, verde y blanco de lunares */
 :root {
     --albero: #e9b44c;
     --albero-claro: #f7e3b5;
@@ -21,7 +21,7 @@ body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: var(--tinta);
     background-color: var(--crema);
-    /* Fondo de lunares muy suave */
+    /* fondo de lunares muy suave */
     background-image: radial-gradient(rgba(179, 18, 46, 0.07) 3px, transparent 3.5px);
     background-size: 28px 28px;
     line-height: 1.5;
@@ -33,7 +33,7 @@ body {
     padding: 0 20px;
 }
 
-/* ---------- Cabecera ---------- */
+/* ---------- cabecera ---------- */
 .topbar {
     display: flex;
     justify-content: space-between;
@@ -84,7 +84,7 @@ body {
     color: #fff;
 }
 
-/* ---------- Intro ---------- */
+/* ---------- intro ---------- */
 .intro {
     padding: 48px 0 32px;
 }
@@ -113,7 +113,7 @@ body {
     color: var(--gris);
 }
 
-/* ---------- Listado ---------- */
+/* ---------- listado ---------- */
 .section-heading h2 {
     display: flex;
     align-items: center;
@@ -168,7 +168,7 @@ body {
     box-shadow: 0 4px 12px rgba(42, 29, 20, 0.08);
 }
 
-/* Toldo de rayas rojas y blancas, como el de una caseta */
+/* toldo de rayas rojas y blancas, como el de una caseta */
 .caseta-toldo {
     display: flex;
     justify-content: space-between;
@@ -182,21 +182,12 @@ body {
     );
 }
 
-.caseta-direccion,
-.caseta-tipo {
+.caseta-direccion {
     background: rgba(255, 255, 255, 0.95);
     border-radius: 999px;
     padding: 3px 10px;
     font-size: 0.8rem;
     font-weight: 700;
-}
-
-.caseta-tipo.publica {
-    color: var(--verde);
-}
-
-.caseta-tipo.privada {
-    color: var(--rojo);
 }
 
 .caseta-info {
@@ -207,48 +198,7 @@ body {
     margin: 0 0 10px;
 }
 
-.caseta-foto {
-    display: block;
-    width: 100%;
-    max-height: 180px;
-    object-fit: cover;
-    border-radius: 10px;
-    margin-bottom: 10px;
-}
-
-.caseta-descripcion {
-    margin: 0 0 12px;
-    color: var(--gris);
-    font-size: 0.95rem;
-}
-
-.caseta-datos {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 0;
-}
-
-.caseta-datos div {
-    background: var(--albero-claro);
-    border-radius: 8px;
-    padding: 6px 8px;
-    text-align: center;
-}
-
-.caseta-datos dt {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--gris);
-}
-
-.caseta-datos dd {
-    margin: 0;
-    font-weight: 700;
-}
-
-/* ---------- Formulario ---------- */
+/* ---------- formulario ---------- */
 .form-section {
     padding: 48px 0;
 }
@@ -319,7 +269,7 @@ body {
     border-color: var(--albero);
 }
 
-/* Clase que añade Thymeleaf (th:errorclass) a los campos con errores */
+/* clase que pone thymeleaf (th:errorclass) a los campos con errores */
 .field .invalid {
     border-color: var(--rojo);
     background: #fdf0f2;
@@ -393,7 +343,7 @@ body {
     background: var(--rojo-oscuro);
 }
 
-/* ---------- Pie ---------- */
+/* ---------- pie ---------- */
 .footer {
     display: flex;
     justify-content: space-between;
@@ -405,7 +355,289 @@ body {
     color: var(--gris);
 }
 
-/* ---------- Móvil ---------- */
+/* ---------- navegacion (fragmento comun) ---------- */
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.nav a {
+    color: var(--tinta);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.nav a:hover {
+    color: var(--rojo);
+}
+
+.nav a.jump-link {
+    color: var(--rojo);
+}
+
+.nav a.jump-link:hover {
+    color: #fff;
+}
+
+.intro-corta {
+    padding-bottom: 12px;
+}
+
+.listado {
+    margin-bottom: 40px;
+}
+
+/* ---------- botones pequeños ---------- */
+.boton {
+    display: inline-block;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 6px 14px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.boton-secundario {
+    background: #fff;
+    color: var(--tinta);
+    border-color: var(--borde);
+}
+
+.boton-secundario:hover {
+    border-color: var(--albero);
+}
+
+.boton-exito {
+    background: var(--verde);
+    color: #fff;
+}
+
+.boton-aviso {
+    background: var(--albero);
+    color: var(--tinta);
+}
+
+.boton-peligro {
+    background: #fff;
+    color: var(--rojo);
+    border-color: var(--rojo);
+}
+
+.boton-peligro:hover {
+    background: var(--rojo);
+    color: #fff;
+}
+
+/* ---------- tarjetas de casetas ---------- */
+.caseta-card.seleccionada {
+    outline: 3px solid var(--albero);
+}
+
+.caseta-resenas {
+    margin: 4px 0 0;
+    color: var(--gris);
+}
+
+.caseta-resenas strong {
+    color: var(--rojo);
+    font-size: 1.4rem;
+}
+
+.card-acciones {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.card-acciones form {
+    margin: 0;
+}
+
+/* alta de caseta plegable */
+.plegable {
+    margin-top: 20px;
+}
+
+.plegable summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--rojo);
+}
+
+.plegable[open] summary {
+    margin-bottom: 16px;
+}
+
+/* ---------- filtros del listado ---------- */
+.filtros {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 14px;
+    align-items: end;
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.filtros input,
+.filtros select {
+    font: inherit;
+    padding: 8px 10px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: var(--crema);
+}
+
+.filtros-botones {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.filtros .submit-button {
+    padding: 9px 20px;
+}
+
+/* ---------- tabla de reseñas ---------- */
+/* el contenedor permite desplazar la tabla en horizontal en el movil */
+.tabla-contenedor {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.tabla th,
+.tabla td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--borde);
+    vertical-align: middle;
+}
+
+.tabla th {
+    background: var(--albero-claro);
+    white-space: nowrap;
+}
+
+.tabla th a {
+    color: var(--tinta);
+    text-decoration: none;
+}
+
+.tabla th a:hover {
+    color: var(--rojo);
+}
+
+.tabla tbody tr:hover {
+    background: var(--crema);
+}
+
+.celda-mensaje {
+    min-width: 220px;
+}
+
+.estrellas {
+    color: var(--albero);
+    white-space: nowrap;
+}
+
+.acciones {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.acciones form {
+    margin: 0;
+}
+
+/* etiquetas de estado */
+.estado {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.estado-pendiente {
+    background: var(--albero-claro);
+    color: #8a5a00;
+}
+
+.estado-publicada {
+    background: #e3f1e6;
+    color: var(--verde);
+}
+
+.estado-oculta {
+    background: #ece8e3;
+    color: var(--gris);
+}
+
+/* ---------- paginacion ---------- */
+.paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 20px 0;
+}
+
+.paginacion a {
+    padding: 6px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--tinta);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.paginacion a.actual {
+    background: var(--rojo);
+    border-color: var(--rojo);
+    color: #fff;
+}
+
+/* ---------- paginas de error 404 / 409 ---------- */
+.error-page {
+    text-align: center;
+    padding: 64px 0;
+}
+
+.error-code {
+    margin: 0;
+    font-size: 5rem;
+    font-weight: 800;
+    color: var(--rojo);
+    line-height: 1;
+}
+
+.error-page .submit-button {
+    display: inline-block;
+    text-decoration: none;
+    margin-top: 12px;
+}
+
+/* ---------- movil ---------- */
 @media (max-width: 640px) {
     .form-grid {
         grid-template-columns: 1fr;
@@ -414,5 +646,13 @@ body {
     .topbar {
         flex-direction: column;
         gap: 12px;
+    }
+
+    .nav {
+        justify-content: center;
+    }
+
+    .filtros {
+        grid-template-columns: 1fr;
     }
 }
