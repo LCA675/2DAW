@@ -22,12 +22,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-//controlador de la aplicacion, toda la aplicacion es una sola pagina (recintoFerial.html) con
-//las casetas, la tabla de reseñas y los formularios
-//aqui solo recibo las peticiones, llamo a los servicios y preparo el Model (separacion de capas)
-//por ejemplo el controlador no decide si una caseta esta duplicada ni toca la bbdd,
-//llama a casetaService.registrar() y si el servicio lanza CasetaDuplicadaException solo la
-//convierte en un mensaje de error del formulario
 @Controller
 public class RecintoControlador {
 
@@ -153,9 +147,7 @@ public class RecintoControlador {
     }
 
 
-    //prepara todo lo que necesita la pagina, lo uso en el GET y cuando falla una validacion
-    //(hay que volver a cargar los <select>), los formularios solo se crean vacios si no vienen ya
-    //en el Model (si vienen son los datos que escribio el usuario o la reseña que se esta editando)
+
     private void prepararPagina(Model model, String texto, Long idCaseta, EstadoResena estado, Pageable pageable) {
         //casetas con su numero de reseñas (entidad padre)
         model.addAttribute("casetas", casetaService.listarResumen());
